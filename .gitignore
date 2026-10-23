@@ -1,0 +1,10 @@
+# signing secrets: never commit
+android/keystore.properties
+android/keystore/
+*.jks
+# build output and bundles
+*.apk
+*.aab
+*.zip
+share/
+*.docx

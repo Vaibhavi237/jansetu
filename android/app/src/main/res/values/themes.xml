@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.JanSetu" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/brand_teal</item>
+        <item name="android:colorAccent">@color/brand_teal</item>
+    </style>
+</resources>
