@@ -51,23 +51,15 @@ For each later release, raise `versionCode` and `versionName` in `android/app/bu
 
 See `play-store/LISTING.md` for everything to enter in Play Console.
 
-## Deploy the backend for free (Koyeb + Supabase or Neon)
+## Deploy the backend for free (Vercel + Supabase)
 
-1. **Database** (free Postgres; pick one):
-   - **Supabase** (supabase.com): New project → **Connect** → copy the **Session pooler** string,
-     `postgresql://postgres.<ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres`.
-     Don't use the "Direct connection" (`db.<ref>.supabase.co`): it is IPv6-only and most free hosts can't reach it.
-     If the password has symbols like `@ # / ?`, URL-encode them or pick a password without them.
-     Free projects pause after about a week without traffic: open the Supabase dashboard and press **Restore**.
-   - **Neon** (neon.tech): copy the connection string
-     (`postgresql://user:pass@ep-xxx.neon.tech/neondb?sslmode=require`, no `psql` or quotes).
-2. **Server:** at koyeb.com → Create Web Service → GitHub → this repo, then set:
-   - Builder: **Dockerfile**, work directory **`backend`**
-   - Instance: **Free**, exposed port **8000**, health check path **`/health`**
-   - Environment variables: `DATABASE_URL` (from step 1), `JWT_SECRET` (any long random text),
-     `DEV_OTP_ECHO=true` (until SMS works), `ADMIN_PHONES`, `ANTHROPIC_API_KEY`, `SUPPORT_EMAIL`
-3. Deploy, then open `https://<your-app>.koyeb.app/health`. Free instances sleep when idle, so the first request
-   after a quiet spell is slow.
+1. **Supabase** (database + photo storage): a project with a public Storage bucket `report-photos`.
+2. **Vercel**: sign in with GitHub → Add New → Project → import this repo → **Root Directory `backend`**
+   (framework: Other) → add Environment Variables, then Deploy:
+   - `DATABASE_URL`: Supabase **Transaction pooler** string (`…pooler.supabase.com:6543/postgres`)
+   - `SUPABASE_URL`: `https://<ref>.supabase.co`, `SUPABASE_SERVICE_KEY`: the project's `service_role` key
+   - `JWT_SECRET` (long random text), `DEV_OTP_ECHO=true` (until SMS works), `ADMIN_PHONES` (`+91…`, comma separated)
+3. Put `https://<project>.vercel.app` in `android/gradle.properties` → `jansetu.releaseApiUrl` and rebuild the app.
 
-Uploaded photos are stored on the server's disk, which free hosts wipe on every redeploy.
-
+Photos go to Supabase Storage when `SUPABASE_URL` is set, otherwise to `UPLOAD_DIR` on disk (local development).
+`backend/Dockerfile` and `render.yaml` remain for container hosts and Render.

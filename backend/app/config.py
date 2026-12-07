@@ -12,6 +12,10 @@ class Settings(BaseSettings):
     ANTHROPIC_API_KEY: str = ""
     CHAT_MODEL: str = "claude-sonnet-4-6"
     UPLOAD_DIR: str = "./uploads"
+    # Supabase Storage for photos (needed on Vercel, which has no lasting disk). Empty = keep photos in UPLOAD_DIR.
+    SUPABASE_URL: str = ""
+    SUPABASE_SERVICE_KEY: str = ""
+    SUPABASE_BUCKET: str = "report-photos"
     OTP_MAX_ACTIVE: int = 5  # unexpired codes allowed per phone (limits OTP spam)
     OTP_MAX_ATTEMPTS: int = 5  # wrong guesses allowed per code
     REPORTS_PER_DAY: int = 20  # per-user submission cap

@@ -1,9 +1,8 @@
 """Account deletion: removes a user and everything tied to them."""
-from pathlib import Path
 
 from sqlalchemy.orm import Session
 
-from ..config import settings
+from ..services import storage
 from ..models import (Badge, ChatMessage, Comment, DeviceToken, EmergencyContact, Group, GroupMember,
                       Notification, OtpCode, PointEvent, Post, PostFlag, Report, SosAlert, StatusEvent, User)
 
@@ -45,5 +44,4 @@ def delete_account(db: Session, user: User) -> None:
     db.query(OtpCode).filter_by(phone=user.phone).delete(synchronize_session=False)
     db.delete(user)
     db.commit()
-    for name in files:  # only after the DB commit succeeded
-        (Path(settings.UPLOAD_DIR) / name).unlink(missing_ok=True)
+    storage.delete(files)  # only after the DB commit succeeded

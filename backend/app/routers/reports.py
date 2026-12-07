@@ -13,13 +13,14 @@ from ..db import get_db
 from ..deps import current_user, staff_user
 from ..models import Report, ReportPhoto, StatusEvent, User
 from ..services.notify import notify_user
+from ..services import storage
 from ..services.points import award
 
 router = APIRouter(tags=["reports"])
 
 CATEGORIES = ["water", "sanitation", "roads", "electricity", "garbage", "drainage", "streetlight", "other"]
 STATUSES = ["submitted", "verified", "assigned", "in_progress", "resolved", "rejected"]
-MAX_PHOTO = 8 * 1024 * 1024
+MAX_PHOTO = 4 * 1024 * 1024  # Vercel rejects request bodies over 4.5 MB
 
 
 class ReportCreate(BaseModel):
@@ -45,10 +46,10 @@ def report_out(r: Report, full: bool = False) -> dict:
     d = {"id": r.id, "title": r.title, "category": r.category, "status": r.status,
          "lat": r.lat, "lng": r.lng, "address": r.address, "assigned_to": r.assigned_to,
          "created_at": r.created_at, "updated_at": r.updated_at,
-         "photo_count": len(r.photos), "photo": f"/media/{r.photos[0].path}" if r.photos else None}
+         "photo_count": len(r.photos), "photo": storage.url(r.photos[0].path) if r.photos else None}
     if full:
         d.update(description=r.description, user_id=r.user_id,
-                 photos=[f"/media/{p.path}" for p in r.photos],
+                 photos=[storage.url(p.path) for p in r.photos],
                  timeline=[{"status": e.status, "note": e.note, "at": e.created_at} for e in r.events])
     return d
 
@@ -106,16 +107,15 @@ async def add_photo(report_id: int, file: UploadFile = File(...),
         raise HTTPException(400, "Image files only")
     data = await file.read()
     if len(data) > MAX_PHOTO:
-        raise HTTPException(413, "Photo too large (8 MB max)")
+        raise HTTPException(413, "Photo too large (4 MB max)")
     ext = Path(file.filename or "x.jpg").suffix.lower()
     if ext not in (".jpg", ".jpeg", ".png", ".webp"):
         ext = ".jpg"
     name = f"{uuid.uuid4().hex}{ext}"
-    Path(settings.UPLOAD_DIR).mkdir(parents=True, exist_ok=True)
-    (Path(settings.UPLOAD_DIR) / name).write_bytes(data)
+    storage.save(name, data, file.content_type or "image/jpeg")
     db.add(ReportPhoto(report_id=r.id, path=name))
     db.commit()
-    return {"url": f"/media/{name}"}
+    return {"url": storage.url(name)}
 
 
 @router.get("/reports")

@@ -1,4 +1,7 @@
+import os
+
 from sqlalchemy import create_engine
+from sqlalchemy.pool import NullPool
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 from .config import settings
@@ -12,7 +15,10 @@ _url = settings.DATABASE_URL.replace("postgres://", "postgresql+psycopg://", 1).
 _args = ({"check_same_thread": False} if _url.startswith("sqlite")
          else {"connect_timeout": 10, "prepare_threshold": None})
 # pool_pre_ping: Neon closes idle connections when its compute sleeps; reconnect instead of failing.
-engine = create_engine(_url, connect_args=_args, pool_pre_ping=True)
+# On Vercel each request may run in a fresh, short-lived instance: open a connection per request instead of
+# keeping a pool that would pile up idle connections on the database.
+_pool = {"poolclass": NullPool} if os.environ.get("VERCEL") else {"pool_pre_ping": True}
+engine = create_engine(_url, connect_args=_args, **_pool)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
 
