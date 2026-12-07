@@ -7,7 +7,8 @@ from .config import settings
 _url = settings.DATABASE_URL.replace("postgres://", "postgresql+psycopg://", 1).replace(
     "postgresql://", "postgresql+psycopg://", 1)
 _args = {"check_same_thread": False} if _url.startswith("sqlite") else {}
-engine = create_engine(_url, connect_args=_args)
+# pool_pre_ping: Neon closes idle connections when its compute sleeps; reconnect instead of failing.
+engine = create_engine(_url, connect_args=_args, pool_pre_ping=True)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
 
