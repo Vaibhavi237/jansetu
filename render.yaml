@@ -21,7 +21,7 @@ services:
       - key: DEV_OTP_ECHO
         value: "true"
       - key: ADMIN_PHONES
-        value: "+919022842563"
+        value: "+919075514414"
       - key: ANTHROPIC_API_KEY
         sync: false
       - key: SUPPORT_EMAIL
