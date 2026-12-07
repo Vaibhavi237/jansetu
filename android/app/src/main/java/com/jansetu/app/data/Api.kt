@@ -34,6 +34,17 @@ object Api {
         .writeTimeout(60, TimeUnit.SECONDS)
         .build()
 
+    /**
+     * Pings the server without waiting for the answer. Free hosting sleeps when idle and takes up to a minute to
+     * wake, so calling this when the app opens means the server is usually awake by the time the user signs in.
+     */
+    fun warmUp() {
+        client.newCall(Request.Builder().url("$baseUrl/health").build()).enqueue(object : okhttp3.Callback {
+            override fun onFailure(call: okhttp3.Call, e: IOException) {}
+            override fun onResponse(call: okhttp3.Call, response: okhttp3.Response) = response.close()
+        })
+    }
+
     /** Turns a server-relative path such as `/media/x.jpg` into a loadable URL. */
     fun mediaUrl(path: String): String = if (path.startsWith("http")) path else baseUrl + path
 

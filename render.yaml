@@ -1,0 +1,25 @@
+# Render Blueprint: Dashboard → New → Blueprint → pick this repo.
+# The database is Supabase (free, does not expire), not Render Postgres (free plan is deleted after ~30 days).
+services:
+  - type: web
+    name: jansetu-api
+    runtime: docker
+    plan: free
+    dockerContext: ./backend
+    dockerfilePath: ./backend/Dockerfile
+    healthCheckPath: /health
+    envVars:
+      # Supabase "Session pooler" connection string, pasted in the Render dashboard.
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      # No SMS provider yet, so the app shows the login code on screen. Set to false once SMS works.
+      - key: DEV_OTP_ECHO
+        value: "true"
+      - key: ADMIN_PHONES
+        value: "+919022842563"
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: SUPPORT_EMAIL
+        sync: false

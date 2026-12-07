@@ -20,6 +20,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.jansetu.app.data.Api
 import com.jansetu.app.data.Post
 import com.jansetu.app.data.Session
 import com.jansetu.app.data.User
@@ -46,6 +47,7 @@ class JanSetuApp : Application() {
     override fun onCreate() {
         super.onCreate()
         Session.init(this)
+        Api.warmUp()  // start waking the free-tier server while the splash screen shows
     }
 }
 
