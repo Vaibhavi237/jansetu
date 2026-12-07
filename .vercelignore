@@ -1,0 +1,8 @@
+android/
+play-store/
+share/
+*.docx
+*.zip
+backend/.venv/
+backend/tests/
+backend/uploads/

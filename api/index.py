@@ -1,0 +1,8 @@
+"""Vercel entry point when the project's Root Directory is the repo root (backend/api/index.py covers Root Directory
+`backend`). Loads the FastAPI app from backend/."""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "backend"))
+
+from app.main import app  # noqa: E402,F401
